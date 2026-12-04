@@ -1,24 +1,27 @@
 ECHO "============================================================================"
-ECHO "MEGAPSHOP - REDIS 7.2 SCRIPT 01: SESIONES, TOKENS TTL Y CONTADORES ATOMICOS"
+ECHO "MEGAPSHOP TECH - REDIS 7.2 SCRIPT 01: STRINGS CON TTL (SESIONES Y TOKENS)"
 ECHO "============================================================================"
 
 ECHO "--- 1. Comprobar salud del Event Loop en memoria ---"
 PING
 
-ECHO "--- 2. Crear sesion de usuario activa con TTL de 3600 segundos (1 hora) ---"
-SET session:usr_9901 '{"user_id":"CLI-9901","nombre":"Carlos Sanchez","email":"carlos.sanchez@email.com","rol":"CLIENTE","distrito":"Miraflores"}' EX 3600
+ECHO "--- 2. Registrar token de sesion con expiracion de 30 minutos (1800s) ---"
+SET sesion:usr_1001 "TOKEN_XYZ" EX 1800
+SET sesion:usr_1002 '{"token":"TOKEN_ABC_1002","cliente_id":"CLI-9902","preferencia":"Accesorios Moviles"}' EX 1800
+SET sesion:usr_9901 '{"token":"TOKEN_MS_9901","cliente_id":"CLI-9901","nombre":"Carlos Sanchez","distrito":"Miraflores"}' EX 1800
 
-ECHO "--- 3. Consultar payload JSON de la sesion y su TTL restante ---"
-GET session:usr_9901
-TTL session:usr_9901
+ECHO "--- 3. Consultar token de sesion y su TTL restante ---"
+GET sesion:usr_1001
+TTL sesion:usr_1001
+TTL sesion:usr_9901
 
-ECHO "--- 4. Generar token temporal de recuperacion de clave (15 min = 900s) ---"
-SET token:pwd_reset:usr_9901 "xyz_secure_token_9918" EX 900
-GET token:pwd_reset:usr_9901
-TTL token:pwd_reset:usr_9901
+ECHO "--- 4. Token temporal de recuperacion de clave (15 min = 900s) ---"
+SET token:pwd_reset:usr_1001 "xyz_secure_token_1001" EX 900
+GET token:pwd_reset:usr_1001
+TTL token:pwd_reset:usr_1001
 
-ECHO "--- 5. Contadores atomicos en tiempo real (Visitas al producto BM-001) ---"
-SET views:prod:BM-001 100
-INCR views:prod:BM-001
-INCRBY views:prod:BM-001 5
-GET views:prod:BM-001
+ECHO "--- 5. Contadores atomicos en tiempo real (Visitas al SSD NVMe PC-SSD-001) ---"
+SET views:prod:PC-SSD-001 100
+INCR views:prod:PC-SSD-001
+INCRBY views:prod:PC-SSD-001 5
+GET views:prod:PC-SSD-001

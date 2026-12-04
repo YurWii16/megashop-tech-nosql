@@ -1,22 +1,24 @@
 ECHO "============================================================================"
-ECHO "MEGAPSHOP - REDIS 7.2 SCRIPT 02: CARRITO DE COMPRAS CON HASHES Y TTL"
+ECHO "MEGAPSHOP TECH - REDIS 7.2 SCRIPT 02: HASHES (CARRITOS DE COMPRA Y TTL)"
 ECHO "============================================================================"
 
-ECHO "--- 1. Limpiar carrito previo e insertar items iniciales (Cliente CLI-9901) ---"
-DEL cart:usr_9901
-HSET cart:usr_9901 "prod_bm_001" 2 "prod_bm_002" 1
+ECHO "--- 1. Limpiar carritos previos y guardar accesorios tecnologicos ---"
+DEL cart:usr_1001 cart:usr_1002
+HSET cart:usr_1001 "prod_audifonos" 2 "prod_cargador_gan_65w" 1 "prod_ssd_nvme_1tb" 1
+HSET cart:usr_1002 "prod_mouse_g305" 1 "prod_hub_usbc_8en1" 2
 
 ECHO "--- 2. Asignar expiracion automatica de 30 minutos (1800 segundos) ---"
-EXPIRE cart:usr_9901 1800
-TTL cart:usr_9901
+EXPIRE cart:usr_1001 1800
+EXPIRE cart:usr_1002 1800
+TTL cart:usr_1001
 
-ECHO "--- 3. Incrementar atomicamente la cantidad de Hamburguesa Doble Angus (+1) ---"
-HINCRBY cart:usr_9901 "prod_bm_001" 1
+ECHO "--- 3. Incrementar atomicamente la cantidad de audifonos (+1) con HINCRBY ---"
+HINCRBY cart:usr_1001 "prod_audifonos" 1
 
-ECHO "--- 4. Consultar todos los productos del carrito y total de SKUs distintos ---"
-HGETALL cart:usr_9901
-HLEN cart:usr_9901
+ECHO "--- 4. Consultar todos los accesorios del carrito y cantidad de SKUs distintos ---"
+HGETALL cart:usr_1001
+HLEN cart:usr_1001
 
-ECHO "--- 5. Eliminar un producto especifico del carrito (prod_bm_002) ---"
-HDEL cart:usr_9901 "prod_bm_002"
-HGETALL cart:usr_9901
+ECHO "--- 5. Eliminar un accesorio especifico del carrito (prod_ssd_nvme_1tb) ---"
+HDEL cart:usr_1001 "prod_ssd_nvme_1tb"
+HGETALL cart:usr_1001

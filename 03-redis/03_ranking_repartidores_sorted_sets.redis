@@ -1,27 +1,30 @@
 ECHO "============================================================================"
-ECHO "MEGAPSHOP - REDIS 7.2 SCRIPT 03: RANKING EN VIVO (ZSET) Y COLAS FIFO (LISTS)"
+ECHO "MEGAPSHOP TECH - REDIS 7.2 SCRIPT 03: SORTED SETS (TOP ACCESORIOS EN VIVO)"
 ECHO "============================================================================"
 
-ECHO "--- 1. Registrar puntajes de repartidores en Sorted Set (ZSET) ---"
-DEL ranking:repartidores
-ZADD ranking:repartidores 4.95 "rep_pedro_gomez"
-ZADD ranking:repartidores 4.88 "rep_maria_quispe"
-ZADD ranking:repartidores 4.92 "rep_luis_rodriguez"
-ZADD ranking:repartidores 4.75 "rep_ana_torres"
+ECHO "--- 1. Crear ranking de Top Accesorios Mas Vendidos con ZADD ---"
+DEL ranking:top_accesorios
+ZADD ranking:top_accesorios 150 "audifonos_bluetooth"
+ZADD ranking:top_accesorios 210 "cargador_gan_65w"
+ZADD ranking:top_accesorios 185 "ssd_nvme_1tb"
+ZADD ranking:top_accesorios 165 "cable_usbc_100w"
+ZADD ranking:top_accesorios 130 "mouse_wireless_g305"
+ZADD ranking:top_accesorios 95 "hub_usbc_8en1"
+ZADD ranking:top_accesorios 80 "teclado_mecanico_tkl"
 
-ECHO "--- 2. Obtener Top 3 mejores repartidores (orden descendente de score) ---"
-ZREVRANGE ranking:repartidores 0 2 WITHSCORES
+ECHO "--- 2. Obtener Top 5 accesorios mas vendidos (mayor a menor puntaje) ---"
+ZREVRANGE ranking:top_accesorios 0 4 WITHSCORES
 
-ECHO "--- 3. Consultar posicion en el ranking de Luis Rodriguez (0-indexed) ---"
-ZREVRANK ranking:repartidores "rep_luis_rodriguez"
+ECHO "--- 3. Consultar posicion actual de audifonos_bluetooth (0-indexed) ---"
+ZREVRANK ranking:top_accesorios "audifonos_bluetooth"
 
-ECHO "--- 4. Incrementar calificacion de Maria Quispe (+0.05) y ver nuevo Top 3 ---"
-ZINCRBY ranking:repartidores 0.05 "rep_maria_quispe"
-ZREVRANGE ranking:repartidores 0 2 WITHSCORES
+ECHO "--- 4. Registrar nuevas ventas (+25 unidades) con ZINCRBY y ver nuevo Top 5 ---"
+ZINCRBY ranking:top_accesorios 25 "audifonos_bluetooth"
+ZREVRANGE ranking:top_accesorios 0 4 WITHSCORES
 
-ECHO "--- 5. Cola FIFO de notificaciones de despacho con Lists (LPUSH / RPOP) ---"
-DEL notificaciones:usr_9901
-LPUSH notificaciones:usr_9901 "Tu pedido ORD-2026-0001 fue recibido por Burger Master"
-LPUSH notificaciones:usr_9901 "Tu repartidor Pedro Gomez esta en camino a Miraflores"
-LRANGE notificaciones:usr_9901 0 -1
-RPOP notificaciones:usr_9901
+ECHO "--- 5. Cola FIFO de notificaciones de despacho tech con Lists (LPUSH / RPOP) ---"
+DEL notificaciones:usr_1001
+LPUSH notificaciones:usr_1001 "Pedido ORD-2026-0001 (Audifonos + Cargador GaN) preparado en MobilTech Store"
+LPUSH notificaciones:usr_1001 "Tu courier UrbanExpress guia TRACK-9921 esta en camino"
+LRANGE notificaciones:usr_1001 0 -1
+RPOP notificaciones:usr_1001

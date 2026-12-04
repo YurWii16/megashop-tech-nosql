@@ -1,9 +1,9 @@
 /**
  * ============================================================================
- * MEGAPSHOP - MONGODB 7.0: GENERADOR MASIVO PARA BENCHMARK EN VIVO
+ * MEGAPSHOP TECH - MONGODB 7.0: GENERADOR MASIVO PARA BENCHMARK EN VIVO
  * Bases de Datos no Relacionales | Zegel (Ciclo 2026-II)
- * Genera hasta 1,000,000 de documentos en la colección 'pedidos_benchmark'
- * para medir en tiempo real la diferencia abismal entre COLLSCAN y IXSCAN.
+ * Genera hasta 1,000,000 de documentos de accesorios tecnológicos en
+ * 'pedidos_benchmark' para medir COLLSCAN vs IXSCAN y Regla ESR.
  * ============================================================================
  */
 
@@ -11,11 +11,11 @@ db = db.getSiblingDB("megashop_db");
 
 function generarBenchmark(totalDocs = 1000000) {
   print(`\n======================================================`);
-  print(`🚀 INICIANDO GENERACIÓN MASIVA DE ${totalDocs.toLocaleString()} REGISTROS`);
+  print(`🚀 INICIANDO GENERACIÓN MASIVA DE ${totalDocs.toLocaleString()} REGISTROS TECH`);
   print(`======================================================`);
 
   const coll = db.pedidos_benchmark;
-  
+
   // Limpiar colección previa para mediciones limpias
   coll.drop();
 
@@ -25,14 +25,15 @@ function generarBenchmark(totalDocs = 1000000) {
     "Los Olivos", "San Miguel", "Independencia", "Comas", "Ate"
   ];
 
-  const estados = ["PENDIENTE", "PAGADO", "EN_CAMINO", "ENTREGADO", "CANCELADO"];
+  const estados = ["PENDIENTE", "CONFIRMADO", "EN_CAMINO", "ENTREGADO", "CANCELADO"];
+  const couriers = ["UrbanExpress", "Olva Courier", "Shalom Tech"];
   const productosBase = [
-    { nombre: "Burger Doble Angus", precio: 34.50 },
-    { nombre: "Papas Rusticas", precio: 16.00 },
-    { nombre: "Gaseosa Artesanal", precio: 8.50 },
-    { nombre: "Pollo a la Brasa Familiar", precio: 68.00 },
-    { nombre: "Pizza Suprema Familiar", precio: 45.00 },
-    { nombre: "Pack Bebidas Energeticas", precio: 22.00 }
+    { nombre: "SSD NVMe Kingston KC3000 1TB", precio: 349.90 },
+    { nombre: "Memoria RAM Kingston Fury 16GB DDR4", precio: 165.00 },
+    { nombre: "Cargador Anker Nano II 65W GaN", precio: 149.00 },
+    { nombre: "Hub USB-C Baseus 8 en 1", precio: 135.50 },
+    { nombre: "Mouse Logitech G305 Lightspeed", precio: 189.00 },
+    { nombre: "Teclado Mecanico Logitech G Pro TKL", precio: 429.00 }
   ];
 
   const batchSize = 10000;
@@ -49,10 +50,11 @@ function generarBenchmark(totalDocs = 1000000) {
       globalCount++;
       const dist = distritos[Math.floor(Math.random() * distritos.length)];
       const est = estados[Math.floor(Math.random() * estados.length)];
+      const courier = couriers[Math.floor(Math.random() * couriers.length)];
       const prod = productosBase[Math.floor(Math.random() * productosBase.length)];
-      const cant = Math.floor(Math.random() * 4) + 1;
+      const cant = Math.floor(Math.random() * 3) + 1;
       const subtotal = Math.round(prod.precio * cant * 100) / 100;
-      const total = subtotal + Math.round((Math.random() * 20) * 100) / 100;
+      const total = Math.round((subtotal + 12.0) * 100) / 100;
 
       // Fecha aleatoria en los últimos 180 días de 2026
       const randomDaysAgo = Math.floor(Math.random() * 180);
@@ -68,6 +70,10 @@ function generarBenchmark(totalDocs = 1000000) {
         estado: est,
         total: total,
         fecha_creacion: fecha,
+        envio: {
+          courier: courier,
+          numero_guia: `TRACK-${String(globalCount).padStart(7, '0')}`
+        },
         items: [
           {
             nombre: prod.nombre,
@@ -93,7 +99,5 @@ function generarBenchmark(totalDocs = 1000000) {
   print(`======================================================\n`);
 }
 
-// Por defecto ejecutamos con 1,000,000 registros para demo rápida.
-// Si el docente desea 1,000,000, puede llamar: generarBenchmark(1000000)
 var totalArg = typeof TOTAL_DOCS !== 'undefined' ? TOTAL_DOCS : 1000000;
 generarBenchmark(totalArg);
