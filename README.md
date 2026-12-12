@@ -13,7 +13,8 @@
 | **Orquestación** | Docker Compose (`docker-compose.yml`) / Podman + `iniciar.sh` |
 
 ---
-
+[Video Exposición](https://drive.google.com/drive/folders/1fwH2fqYjJnjF-O0iQ65_X8gBhhZEVbGy?usp=sharing)
+---
 ## Integrantes – Grupo 8
 
 | N.º | Apellidos y Nombres | Rol |
